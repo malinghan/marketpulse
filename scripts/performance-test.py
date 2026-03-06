@@ -257,7 +257,7 @@ class PerformanceTest:
 
 def main():
     parser = argparse.ArgumentParser(description='MarketPulse 性能测试工具')
-    parser.add_argument('--url', default='ws://localhost:8080/ws', help='WebSocket URL')
+    parser.add_argument('--url', default='ws://localhost:8080/market', help='WebSocket URL')
     parser.add_argument('--connections', type=int, default=10, help='并发连接数')
     parser.add_argument('--duration', type=int, default=60, help='测试时长(秒)')
 

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.malinghan.marketpulse.cache.mapper.SymbolMapper">
+
+    <resultMap id="SymbolResultMap" type="com.malinghan.marketpulse.model.Symbol">
+        <id property="id" column="id"/>
+        <result property="symbol" column="symbol"/>
+        <result property="baseCurrency" column="base_currency"/>
+        <result property="quoteCurrency" column="quote_currency"/>
+        <result property="pricePrecision" column="price_precision"/>
+        <result property="quantityPrecision" column="quantity_precision"/>
+        <result property="status" column="status"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="SymbolResultMap">
+        SELECT
+            id,
+            symbol,
+            base_currency,
+            quote_currency,
+            price_precision,
+            quantity_precision,
+            status
+        FROM symbol
+        WHERE status = 1
+    </select>
+</mapper>

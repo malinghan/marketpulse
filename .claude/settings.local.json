@@ -28,7 +28,10 @@
       "Bash(curl -s http://localhost:8081/actuator/prometheus | head -30)",
       "Bash(docker build -t marketpulse:latest . 2>&1 | tail -50)",
       "Bash(docker pull openjdk:11-jre-slim 2>&1 | tail -20)",
-      "--dangerously-skip-permissions"
+      "--dangerously-skip-permissions",
+      "Bash(chmod +x /Users/malinghan/project/marketpulse/scripts/test-producer.sh)",
+      "Bash(docker exec mysql mysql -uroot -proot123 marketpulse -e \"SELECT id, symbol, base_currency, quote_currency, status FROM symbol;\")",
+      "Bash(lsof -i :8081 | grep LISTEN)"
     ]
   }
 }

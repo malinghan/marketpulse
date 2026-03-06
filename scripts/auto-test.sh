@@ -7,6 +7,9 @@
 
 set -e
 
+MYSQL_USER="${MYSQL_USER:-root}"
+MYSQL_PASSWORD="${MYSQL_PASSWORD:-password}"
+
 # 颜色定义
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -107,7 +110,11 @@ test_environment() {
     print_test_header "测试 1: 环境检查"
 
     check_command "java"
-    check_command "mvn"
+    if command -v gradle &> /dev/null || [ -x "./gradlew" ]; then
+        log_success "gradle/gradlew 可用"
+    else
+        log_error "gradle/gradlew 不可用"
+    fi
     check_command "docker"
     check_command "docker-compose"
     check_command "python3"
@@ -142,7 +149,7 @@ test_infrastructure() {
 
     # MySQL 连接测试
     log_info "测试 MySQL 连接..."
-    if docker exec marketpulse-mysql mysql -uroot -proot123 -e "SELECT 1" &> /dev/null; then
+    if docker exec marketpulse-mysql mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -e "SELECT 1" &> /dev/null; then
         log_success "MySQL 连接成功"
     else
         log_error "MySQL 连接失败"
@@ -205,7 +212,7 @@ import sys
 
 async def test_connection():
     try:
-        async with websockets.connect('ws://localhost:8080/ws', timeout=5) as ws:
+        async with websockets.connect('ws://localhost:8080/market', timeout=5) as ws:
             print("WebSocket 连接成功")
             return 0
     except Exception as e:
@@ -240,7 +247,7 @@ import sys
 
 async def test_subscription():
     try:
-        async with websockets.connect('ws://localhost:8080/ws', timeout=5) as ws:
+        async with websockets.connect('ws://localhost:8080/market', timeout=5) as ws:
             # 发送订阅请求
             subscribe_msg = {
                 "id": "test-1",
@@ -294,7 +301,7 @@ import sys
 
 async def test_ping_pong():
     try:
-        async with websockets.connect('ws://localhost:8080/ws', timeout=5) as ws:
+        async with websockets.connect('ws://localhost:8080/market', timeout=5) as ws:
             # 发送 ping
             await ws.send('ping')
             print("Ping 已发送")

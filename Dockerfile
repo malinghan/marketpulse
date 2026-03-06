@@ -1,6 +1,6 @@
-FROM openjdk:11-jre-slim
+FROM eclipse-temurin:11-jre
 WORKDIR /app
-COPY target/marketpulse-1.0.0-SNAPSHOT.jar app.jar
+COPY build/libs/marketpulse-1.0.0-SNAPSHOT.jar app.jar
 
 ENV JAVA_OPTS="-Xms512m -Xmx2g -XX:+UseG1GC -XX:MaxGCPauseMillis=200"
 
