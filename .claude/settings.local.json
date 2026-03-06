@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew clean build)",
+      "Bash(which mvn && mvn --version)",
+      "Bash(mvn clean package -DskipTests 2>&1 | tail -50)",
+      "Bash(mvn clean package -DskipTests 2>&1 | grep -E \"\\(BUILD|ERROR|WARNING|INFO.*compile|INFO.*test|INFO.*jar\\)\" | tail -30)",
+      "Bash(mvn clean package -DskipTests 2>&1 | grep -E \"\\(BUILD|ERROR|WARNING|\\\\[INFO\\\\] \\(Compiling|Building jar\\)\\)\" | tail -30)",
+      "Bash(mvn clean package -DskipTests 2>&1 | grep -E \"\\(BUILD|ERROR|\\\\[INFO\\\\] \\(Compiling|Building jar|BUILD\\)\\)\" | tail -30)",
+      "Bash(mvn clean package -DskipTests 2>&1 | grep -E \"\\(BUILD|ERROR|\\\\[INFO\\\\] \\(Compiling|Building jar\\)\\)\" | tail -30)",
+      "Bash(mvn test 2>&1 | tail -50)",
+      "Bash(docker-compose up -d app 2>&1)",
+      "Bash(docker images | head -20 && ls /Users/malinghan/project/marketpulse/target/*.jar 2>/dev/null)",
+      "Bash(java -version 2>&1 && which java)",
+      "Bash(docker ps --filter \"name=marketpulse\" --format \"table {{.Names}}\\\\t{{.Status}}\\\\t{{.Ports}}\")",
+      "Bash(docker-compose restart mysql && sleep 3 && docker ps --filter \"name=marketpulse-mysql\" --format \"table {{.Names}}\\\\t{{.Status}}\\\\t{{.Ports}}\")",
+      "Bash(docker port marketpulse-mysql)",
+      "Bash(docker inspect marketpulse-mysql --format '{{json .NetworkSettings.Ports}}' | python3 -m json.tool)",
+      "Bash(docker-compose stop mysql && docker-compose rm -f mysql && docker-compose up -d mysql)",
+      "Bash(lsof -i :3306 | head -10)",
+      "Bash(docker-compose -f /Users/malinghan/project/marketpulse/docker-compose.yml up -d mysql 2>&1)",
+      "Bash(docker ps --filter \"name=marketpulse-mysql\" --format \"table {{.Names}}\\\\t{{.Status}}\\\\t{{.Ports}}\")",
+      "Bash(mvn clean package -DskipTests 2>&1 | grep -E \"\\(BUILD|Building jar\\)\" | tail -5)",
+      "Bash(curl -s http://localhost:8081/actuator/health | python3 -m json.tool)",
+      "Bash(curl -v http://localhost:8081/actuator/health 2>&1 | head -30)",
+      "Bash(lsof -i :8081 && lsof -i :8080)",
+      "Bash(kill 66872 2>/dev/null; mvn clean package -DskipTests -q 2>&1 | tail -5)",
+      "Bash(curl -s http://localhost:8081/actuator/prometheus | head -30)",
+      "Bash(docker build -t marketpulse:latest . 2>&1 | tail -50)",
+      "Bash(docker pull openjdk:11-jre-slim 2>&1 | tail -20)",
+      "--dangerously-skip-permissions"
+    ]
+  }
+}

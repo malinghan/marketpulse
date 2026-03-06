@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketPulse WebSocket Test Client</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-top: 0;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .status.connected {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status.disconnected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .danger {
+            background-color: #dc3545;
+        }
+        .danger:hover {
+            background-color: #c82333;
+        }
+        #messages {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background-color: #f8f9fa;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        .message {
+            margin-bottom: 10px;
+            padding: 5px;
+            border-left: 3px solid #007bff;
+            background-color: white;
+        }
+        .message.error {
+            border-left-color: #dc3545;
+        }
+        .message.info {
+            border-left-color: #17a2b8;
+        }
+        .timestamp {
+            color: #6c757d;
+            font-size: 11px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .stat {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚀 MarketPulse WebSocket Test Client</h1>
+    
+    <div class="container">
+        <div id="status" class="status disconnected">Disconnected</div>
+        
+        <div>
+            <input type="text" id="wsUrl" value="ws://localhost:8080/ws" placeholder="WebSocket URL">
+        </div>
+        
+        <div class="controls">
+            <button id="connectBtn" onclick="connect()">Connect</button>
+            <button id="disconnectBtn" onclick="disconnect()" disabled>Disconnect</button>
+            <button onclick="sendPing()">Send Ping</button>
+            <button onclick="sendInfo()">Get Info</button>
+            <button onclick="clearMessages()">Clear Messages</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>Subscriptions</h2>
+        <div class="controls">
+            <button onclick="subscribe('trade@BTC_USDT')">Trade BTC</button>
+            <button onclick="subscribe('ticker@BTC_USDT')">Ticker BTC</button>
+            <button onclick="subscribe('tickers')">All Tickers</button>
+            <button onclick="subscribe('kline@BTC_USDT,1m')">Kline BTC 1m</button>
+            <button onclick="subscribe('depth@BTC_USDT,20')">Depth BTC 20</button>
+            <button onclick="subscribe('depth_update@BTC_USDT')">Depth Update BTC</button>
+        </div>
+        <div class="controls">
+            <button class="danger" onclick="unsubscribe('trade@BTC_USDT')">Unsub Trade</button>
+            <button class="danger" onclick="unsubscribe('ticker@BTC_USDT')">Unsub Ticker</button>
+            <button class="danger" onclick="unsubscribe('tickers')">Unsub Tickers</button>
+            <button class="danger" onclick="unsubscribe('kline@BTC_USDT,1m')">Unsub Kline</button>
+            <button class="danger" onclick="unsubscribe('depth@BTC_USDT,20')">Unsub Depth</button>
+            <button class="danger" onclick="unsubscribe('depth_update@BTC_USDT')">Unsub Depth Update</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>Messages</h2>
+        <div id="messages"></div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="msgCount">0</div>
+                <div class="stat-label">Messages Received</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="tradeCount">0</div>
+                <div class="stat-label">Trades</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="tickerCount">0</div>
+                <div class="stat-label">Tickers</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="klineCount">0</div>
+                <div class="stat-label">Klines</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let msgCount = 0;
+        let topicCounts = {
+            trade: 0,
+            ticker: 0,
+            kline: 0,
+            depth: 0,
+            depth_update: 0
+        };
+
+        function connect() {
+            const url = document.getElementById('wsUrl').value;
+            addMessage('Connecting to ' + url + '...', 'info');
+            
+            ws = new WebSocket(url);
+            
+            ws.onopen = function() {
+                document.getElementById('status').className = 'status connected';
+                document.getElementById('status').textContent = 'Connected';
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('disconnectBtn').disabled = false;
+                addMessage('Connected successfully!', 'info');
+            };
+            
+            ws.onmessage = function(event) {
+                msgCount++;
+                document.getElementById('msgCount').textContent = msgCount;
+                
+                const data = event.data;
+                if (data === 'pong') {
+                    addMessage('← pong', 'info');
+                    return;
+                }
+                
+                try {
+                    const json = JSON.parse(data);
+                    if (json.topic) {
+                        topicCounts[json.topic] = (topicCounts[json.topic] || 0) + 1;
+                        document.getElementById('tradeCount').textContent = topicCounts.trade || 0;
+                        document.getElementById('tickerCount').textContent = topicCounts.ticker || 0;
+                        document.getElementById('klineCount').textContent = topicCounts.kline || 0;
+                    }
+                    addMessage('← ' + JSON.stringify(json, null, 2));
+                } catch (e) {
+                    addMessage('← ' + data);
+                }
+            };
+            
+            ws.onerror = function(error) {
+                addMessage('Error: ' + error, 'error');
+            };
+            
+            ws.onclose = function() {
+                document.getElementById('status').className = 'status disconnected';
+                document.getElementById('status').textContent = 'Disconnected';
+                document.getElementById('connectBtn').disabled = false;
+                document.getElementById('disconnectBtn').disabled = true;
+                addMessage('Disconnected', 'info');
+            };
+        }
+        
+        function disconnect() {
+            if (ws) {
+                ws.close();
+            }
+        }
+        
+        function subscribe(event) {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addMessage('Not connected!', 'error');
+                return;
+            }
+            const msg = {
+                id: Date.now().toString(),
+                method: 'subscribe',
+                params: [event]
+            };
+            ws.send(JSON.stringify(msg));
+            addMessage('→ Subscribe: ' + event, 'info');
+        }
+        
+        function unsubscribe(event) {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addMessage('Not connected!', 'error');
+                return;
+            }
+            const msg = {
+                id: Date.now().toString(),
+                method: 'unsubscribe',
+                params: [event]
+            };
+            ws.send(JSON.stringify(msg));
+            addMessage('→ Unsubscribe: ' + event, 'info');
+        }
+        
+        function sendPing() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addMessage('Not connected!', 'error');
+                return;
+            }
+            ws.send('ping');
+            addMessage('→ ping', 'info');
+        }
+        
+        function sendInfo() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addMessage('Not connected!', 'error');
+                return;
+            }
+            ws.send('info');
+            addMessage('→ info', 'info');
+        }
+        
+        function addMessage(text, type = '') {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ' + type;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            messageDiv.innerHTML = '<span class="timestamp">' + timestamp + '</span><br>' + 
+                                   '<pre style="margin:5px 0;white-space:pre-wrap;">' + text + '</pre>';
+            
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            // Keep only last 100 messages
+            while (messagesDiv.children.length > 100) {
+                messagesDiv.removeChild(messagesDiv.firstChild);
+            }
+        }
+        
+        function clearMessages() {
+            document.getElementById('messages').innerHTML = '';
+            msgCount = 0;
+            topicCounts = {trade: 0, ticker: 0, kline: 0, depth: 0, depth_update: 0};
+            document.getElementById('msgCount').textContent = '0';
+            document.getElementById('tradeCount').textContent = '0';
+            document.getElementById('tickerCount').textContent = '0';
+            document.getElementById('klineCount').textContent = '0';
+        }
+    </script>
+</body>
+</html>
